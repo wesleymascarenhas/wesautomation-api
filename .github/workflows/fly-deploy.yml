@@ -1,0 +1,29 @@
+# Deploy em produção (Fly.io).
+# Disparado somente por merge na main. O job usa o environment "production",
+# que exige aprovação manual antes de liberar o secret FLY_API_TOKEN.
+
+name: Fly Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy em produção
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
