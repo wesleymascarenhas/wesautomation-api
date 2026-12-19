@@ -19,6 +19,19 @@ npm run build      # compila para dist/
 npm start          # roda dist/server.js (usa a variável PORT, padrão 3000)
 ```
 
+## Variáveis de ambiente
+
+Modelo em `.env.example`. Valores reais nunca vão para o git.
+
+- **Local:** copie `.env.example` para `.env` e rode `node --env-file-if-exists=.env dist/server.js`.
+- **Fly.io:** `flyctl secrets set NOME=valor -a wesautomation-api`.
+
+## Deploy
+
+- Deploy em produção acontece **somente** no merge para `main` (workflow `fly-deploy.yml`).
+- O job usa o environment `production`, que exige **aprovação manual** antes de cada deploy.
+- O secret `FLY_API_TOKEN` é um token limitado ao app `wesautomation-api` (validade de 1 ano), criado com `flyctl tokens create deploy`. Para trocá-lo, gere um novo e atualize o secret no GitHub.
+
 ## Desenvolvimento
 
 O projeto segue Spec Kit (SDD). Especificações estão em `specs/` e a constitution em `.specify/memory/constitution.md`.
