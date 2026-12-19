@@ -1,8 +1,11 @@
 name: Política de branches
 
-# Regras de fluxo:
-#  - feature/*, fix/* e doc/* só podem abrir PR para develop.
-#  - develop é a única branch que pode abrir PR para main (deploy em produção).
+# Fluxo de branches:
+#  - Toda branch de trabalho sai da develop: feature/*, fix/*, hotfix/* e docs/*.
+#  - Essas branches abrem PR para develop, após revisão.
+#  - Somente a develop abre PR para main (deploy em produção).
+#  - A branch precisa conter o commit atual da develop (atualizada antes da PR).
+#  - A develop precisa conter o commit atual da main (correções já reintegradas).
 
 on:
   pull_request:
@@ -17,19 +20,33 @@ jobs:
     name: Validar nome e destino da PR
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Validar regras
         env:
           HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.base_ref }}
         run: |
+          set -e
           if [ "$BASE_REF" = "develop" ]; then
-            if ! printf '%s' "$HEAD_REF" | grep -Eq '^(feature|fix|doc)/.+'; then
-              echo "::error::Branch '$HEAD_REF' inválida para develop. Use feature/*, fix/* ou doc/*."
+            if ! printf '%s' "$HEAD_REF" | grep -Eq '^(feature|fix|hotfix|docs)/.+'; then
+              echo "::error::Branch '$HEAD_REF' inválida para develop. Use feature/*, fix/*, hotfix/* ou docs/*."
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor origin/develop "$HEAD_SHA"; then
+              echo "::error::Branch '$HEAD_REF' não contém a develop atual. Atualize a branch a partir da develop antes da PR."
               exit 1
             fi
           elif [ "$BASE_REF" = "main" ]; then
             if [ "$HEAD_REF" != "develop" ]; then
               echo "::error::PR para main só pode vir da develop (origem atual: '$HEAD_REF')."
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor origin/main origin/develop; then
+              echo "::error::A develop não contém a main atual. Reintegre a main na develop antes da PR."
               exit 1
             fi
           fi

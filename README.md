@@ -27,12 +27,15 @@ O projeto segue Spec Kit (SDD). Especificações estão em `specs/` e a constitu
 
 | Branch | Função |
 |---|---|
-| `main` | Produção. Recebe apenas PRs vindas da `develop`. |
-| `develop` | Integração e homologação. Recebe PRs de `feature/*`, `fix/*` e `doc/*`. |
-| `feature/<nome>` | Nova funcionalidade, criada a partir da `main`. |
-| `fix/<nome>` | Correção de bug. |
-| `doc/<nome>` | Documentação. |
+| `main` | Produção. Recebe apenas PRs vindas da `develop`. Protegida. |
+| `develop` | Integração e homologação. Recebe PRs de `feature/*`, `fix/*`, `hotfix/*` e `docs/*`. Protegida. |
+| `feature/<nome>` | Nova funcionalidade. Sai sempre da `develop`. |
+| `fix/<nome>` | Correção de bug. Sai sempre da `develop`. |
+| `hotfix/<nome>` | Correção urgente. Sai sempre da `develop`, passa pela `develop` e depois vai para `main`. |
+| `docs/<nome>` | Documentação. Sai sempre da `develop`. |
 
-1. Crie a branch com prefixo a partir da `main`.
-2. Abra uma PR para `develop`. O CI roda build e testes, e a política de branches valida o nome.
-3. Após validação em `develop`, abra uma PR de `develop` para `main`. O merge dispara o deploy em produção.
+Regras:
+1. Crie a branch a partir da `develop` atualizada, com prefixo válido.
+2. Abra PR para `develop`. O CI roda build e testes, e a política de branches valida o nome e se a branch está atualizada com a `develop`.
+3. Após revisão e testes em `develop`, abra PR de `develop` para `main`. O merge dispara o deploy em produção.
+4. A `develop` precisa conter a `main` atual. Se uma correção foi aplicada direto na `main`, reintegre-a na `develop` antes da PR para `main`.
