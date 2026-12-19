@@ -1,0 +1,47 @@
+# Abre automaticamente a PR develop -> main após cada push na develop.
+# Não faz merge nem deploy: a PR precisa de aprovação manual, e o deploy
+# só ocorre depois do merge na main (environment "production", com aprovação).
+#
+# Usa o secret RELEASE_PR_TOKEN (fine-grained PAT) em vez de GITHUB_TOKEN,
+# porque PRs criadas pelo GITHUB_TOKEN não disparam os checks obrigatórios.
+
+name: Release PR
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+jobs:
+  open-release-pr:
+    name: Abrir PR develop -> main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir PR se houver mudanças e nenhuma PR aberta
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          ahead=$(gh api "repos/$REPO/compare/main...develop" --jq '.ahead_by')
+          if [ "$ahead" -eq 0 ]; then
+            echo "develop não tem commits à frente da main. Nenhuma PR necessária."
+            exit 0
+          fi
+
+          open=$(gh pr list --repo "$REPO" --base main --head develop --state open --json number --jq 'length')
+          if [ "$open" -gt 0 ]; then
+            echo "Já existe PR aberta de develop para main. Nada a fazer."
+            exit 0
+          fi
+
+          gh pr create --repo "$REPO" --base main --head develop \
+            --title "release: develop para main" \
+            --body "PR aberta automaticamente após push na develop. Revise e aprove para liberar o deploy em produção."
