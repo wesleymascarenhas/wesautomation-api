@@ -1,10 +1,12 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { notificationRouter } from './routes/notification.js';
 import { redirectRouter } from './routes/redirect.js';
+import { indexRouter } from './routes/index.js';
 
 export const app = express();
 
-// /redirect fica antes de express.json(): não parseia o corpo, para responder 200 sempre.
+// / e /redirect ficam antes de express.json(): não parseiam o corpo.
+app.use(indexRouter);
 app.use(redirectRouter);
 
 app.use(express.json());
