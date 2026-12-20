@@ -8,6 +8,7 @@ API geral de apoio da wesautomation, em Node.js + TypeScript com Express.
 |---|---|---|
 | GET | `/notification` | Verificação de disponibilidade. Retorna `200` com `{ "status": "ok" }`. |
 | POST | `/notification` | Aceita `{ "message": "texto" }` (1 a 500 caracteres). Retorna `202` com `id` e `receivedAt`. Não persiste mensagens nesta versão. |
+| POST | `/redirect` | Retorna `200` com `{ "status": "ok" }`, independentemente do corpo (que é ignorado). Responde em menos de 500 ms. |
 
 ## Como rodar
 
