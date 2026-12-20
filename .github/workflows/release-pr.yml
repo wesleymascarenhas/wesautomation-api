@@ -1,6 +1,6 @@
 # Abre automaticamente a PR develop -> main após cada push na develop.
-# Não ativa auto-merge: o merge é manual, e só depois que o check obrigatório
-# "Deploy em produção" passa (aprovação manual do environment "production").
+# Não faz merge nem deploy: a PR precisa de aprovação manual, e o deploy
+# só ocorre depois do merge na main (environment "production", com aprovação).
 #
 # Usa o secret RELEASE_PR_TOKEN (fine-grained PAT) em vez de GITHUB_TOKEN,
 # porque PRs criadas pelo GITHUB_TOKEN não disparam os checks obrigatórios.
@@ -44,4 +44,4 @@ jobs:
 
           gh pr create --repo "$REPO" --base main --head develop \
             --title "release: develop para main" \
-            --body "PR aberta automaticamente após push na develop. O deploy em produção roda nesta PR; o merge é manual, após o deploy passar."
+            --body "PR aberta automaticamente após push na develop. Revise e aprove para liberar o deploy em produção."
