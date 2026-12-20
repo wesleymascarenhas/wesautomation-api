@@ -1,12 +1,11 @@
-# Deploy em produção (Fly.io), disparado pela PR develop -> main.
-# O job roda ANTES do merge, a partir do SHA da PR. Usa o environment "production",
+# Deploy em produção (Fly.io).
+# Disparado somente por merge na main. O job usa o environment "production",
 # que exige aprovação manual antes de liberar o secret FLY_API_TOKEN.
-# É check obrigatório da main: a PR só pode ser mergeada depois do deploy com sucesso.
 
 name: Fly Deploy
 
 on:
-  pull_request:
+  push:
     branches:
       - main
 
@@ -24,8 +23,6 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - run: flyctl deploy --remote-only
         env:
